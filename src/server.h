@@ -10,14 +10,12 @@
 
 #include "mbedtls/entropy.h"
 #include "mbedtls/ctr_drbg.h"
-#include "mbedtls/certs.h"
 #include "mbedtls/x509.h"
 #include "mbedtls/ssl.h"
 #include "mbedtls/net_sockets.h"
 #include "mbedtls/error.h"
 #include "mbedtls/debug.h"
 #include "mbedtls/platform.h"
-#include "mbedtls/entropy_poll.h"
 
 #ifndef HTTP_SERVER
 #define HTTP_SERVER "Micro CHTTP Server"
@@ -28,43 +26,43 @@
 #endif
 
 typedef struct _HTTPHeaderField {
-    char *key;
-    char *value;
+    char* key;
+    char* value;
 } HTTPHeaderField;
 
 typedef enum { HTTP_GET, HTTP_POST, HTTP_PUT, HTTP_DELETE, HTTP_NUM_METHOD } HTTPMethod;
 
 typedef struct _HTTPReqHeader {
     HTTPMethod Method;
-    char *URI;
-    char *Version;
+    char* URI;
+    char* Version;
     HTTPHeaderField Fields[MAX_HEADER_FIELDS];
     unsigned int Amount;
 } HTTPReqHeader;
 
 typedef struct _HTTPReqMessage {
     HTTPReqHeader Header;
-    uint8_t *Body;
-    uint8_t *_buf;
+    uint8_t* Body;
+    uint8_t* _buf;
     uint16_t _index;
 } HTTPReqMessage;
 
 typedef struct _HTTPResHeader {
-    char *Version;
-    char *StatusCode;
-    char *Description;
+    char* Version;
+    char* StatusCode;
+    char* Description;
     HTTPHeaderField Fields[MAX_HEADER_FIELDS];
     unsigned int Amount;
 } HTTPResHeader;
 
 typedef struct _HTTPResMessage {
     HTTPResHeader Header;
-    uint8_t *Body;
-    uint8_t *_buf;
+    uint8_t* Body;
+    uint8_t* _buf;
     uint16_t _index;
 } HTTPResMessage;
 
-typedef void (*SOCKET_CALLBACK)(void *);
+typedef void (*SOCKET_CALLBACK)(void*);
 
 typedef struct _HTTPReq {
     mbedtls_net_context client_fd;
@@ -91,21 +89,21 @@ typedef struct _HTTPServer {
     int maxheader;
     int maxbody;
     size_t maxsize;
-    ini_t *ini;
-    char *static_folder;
+    ini_t* ini;
+    char* static_folder;
 } HTTPServer;
 
-typedef void (*HTTPREQ_CALLBACK)(HTTPServer *, HTTPReqMessage *, HTTPResMessage *);
+typedef void (*HTTPREQ_CALLBACK)(HTTPServer*, HTTPReqMessage*, HTTPResMessage*);
 
-bool HTTPServerInit(HTTPServer *, ini_t *inifile);
-void HTTPServerRun(HTTPServer *, HTTPREQ_CALLBACK);
+bool HTTPServerInit(HTTPServer*, ini_t* inifile);
+void HTTPServerRun(HTTPServer*, HTTPREQ_CALLBACK);
 #define HTTPServerRunLoop(srv, callback)  \
     {                                     \
         while (1) {                       \
             HTTPServerRun(srv, callback); \
         }                                 \
     }
-void HTTPServerClose(HTTPServer *);
+void HTTPServerClose(HTTPServer*);
 
 #ifdef DEBUG_MSG
 #include <stdio.h>

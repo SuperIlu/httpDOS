@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
+#include <time.h>
 
 #if LINUX == 0
 #include <dos.h>
@@ -11,14 +12,12 @@
 
 #include "mbedtls/entropy.h"
 #include "mbedtls/ctr_drbg.h"
-#include "mbedtls/certs.h"
 #include "mbedtls/x509.h"
 #include "mbedtls/ssl.h"
 #include "mbedtls/net_sockets.h"
 #include "mbedtls/error.h"
 #include "mbedtls/debug.h"
 #include "mbedtls/platform.h"
-#include "mbedtls/entropy_poll.h"
 
 #include "main.h"
 #include "server.h"
@@ -27,22 +26,22 @@
 /* The HTTP server of this process. */
 HTTPServer srv;
 
-FILE *logfile;  //!< file for log output.
+FILE* logfile;  //!< file for log output.
 
 // add random n data to buffer b and icrement size counter p
-#define CURL_ADD_RANDOM(n, p, b)                        \
-    {                                                   \
-        if (p + sizeof(n) < sizeof(b)) {                \
-            memcpy(&b[p], (const void *)&n, sizeof(n)); \
-            p += sizeof(n);                             \
-        }                                               \
+#define CURL_ADD_RANDOM(n, p, b)                       \
+    {                                                  \
+        if (p + sizeof(n) < sizeof(b)) {               \
+            memcpy(&b[p], (const void*)&n, sizeof(n)); \
+            p += sizeof(n);                            \
+        }                                              \
     }
 
 #if LINUX == 0
-static int poll_noise_sys(void *data, unsigned char *output, size_t len, size_t *olen) {
-    FILE *file;
+static int poll_noise_sys(void* data, unsigned char* output, size_t len, size_t* olen) {
+    FILE* file;
     size_t ret, left = len;
-    unsigned char *p = output;
+    unsigned char* p = output;
     ((void)data);
 
     *olen = 0;
@@ -71,13 +70,15 @@ static int poll_noise_sys(void *data, unsigned char *output, size_t len, size_t 
 }
 #endif
 
-int mbedtls_hardware_poll(void *data, unsigned char *output, size_t len, size_t *olen) {
-    LOGF("%ld bytes random data requested\n", len);
+mbedtls_ms_time_t mbedtls_ms_time(void) { return time(NULL) * 1000; }
+
+int mbedtls_hardware_poll(void* data, unsigned char* output, size_t len, size_t* olen) {
+    // LOGF("%ld bytes random data requested\n", len);
 
 #if LINUX == 0
     int noise_ret = poll_noise_sys(data, output, len, olen);
     if (noise_ret != 0) {
-        LOGF("using fallback pseudo RNG\n");
+        // LOGF("using fallback pseudo RNG\n");
         uint8_t rnd_buff[5 * 4];
         unsigned int pos = 0;
         rnd_buff[pos++] = inportb(0x40);  // PIT timer 0 at ports 40h-43h
@@ -93,12 +94,12 @@ int mbedtls_hardware_poll(void *data, unsigned char *output, size_t len, size_t 
         // copy to output buffer
         memcpy(output, rnd_buff, *olen);
     } else {
-        LOGF("using NOISE.SYS\n");
+        // LOGF("using NOISE.SYS\n");
     }
 #else
-    FILE *file;
+    FILE* file;
     size_t ret, left = len;
-    unsigned char *p = output;
+    unsigned char* p = output;
     ((void)data);
 
     *olen = 0;
@@ -125,15 +126,15 @@ int mbedtls_hardware_poll(void *data, unsigned char *output, size_t len, size_t 
 
     return 0;
 #endif
-    LOGF("%ld bytes random data delivered\n", *olen);
+    //    LOGF("%ld bytes random data delivered\n", *olen);
 
     // always success
     return 0;
 }
 
 int main(void) {
-    LOG("This is httpDOS 0.0.3 (https://github.com/SuperIlu/httpDOS)\n");
-    LOG("(c) 2024 by Andre Seidelt <superilu@yahoo.com> and others.\n");
+    LOG("This is httpDOS 0.0.4 (https://github.com/SuperIlu/httpDOS)\n");
+    LOG("(c) 2024-26 by Andre Seidelt <superilu@yahoo.com> and others.\n");
     LOG("See README.md for detailed licensing information.\n");
 
 #if LINUX == 0
@@ -154,13 +155,13 @@ int main(void) {
     }
 #endif
 
-    ini_t *ini = ini_load("HTTPDOS.INI");
+    ini_t* ini = ini_load("HTTPDOS.INI");
     if (!ini) {
         LOGF("Could not load HTTPDOS.INI!\n");
         exit(1);
     }
 
-    const char *logname = ini_get(ini, "logging", "logfile");
+    const char* logname = ini_get(ini, "logging", "logfile");
     // create logfile
     if (logname) {
         logfile = fopen(logname, "a");

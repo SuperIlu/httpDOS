@@ -9,14 +9,15 @@
 THIRDPARTY	= 3rdparty
 WATT32		= $(THIRDPARTY)/Watt-32
 INI			= $(THIRDPARTY)/ini-20220806/src
-MBEDTLS		= $(THIRDPARTY)/mbedtls-2.28.8
+MBEDTLS		= $(THIRDPARTY)/mbedtls-3.6.6
 
 LIB_WATT	= $(WATT32)/lib/libwatt.a
 LIB_MBEDTLS = $(MBEDTLS)/library/libmbedtls.a
 
 # compiler
-CDEF     = -DENABLE_STATIC_FILE=1 -DCERT_FILES=1 -DLINUX=0
-CFLAGS   = -MMD -Wall -std=gnu99 -O2 -march=i386 -mtune=i586 -ffast-math -fomit-frame-pointer $(INCLUDES) -fgnu89-inline -Wmissing-prototypes $(CDEF)
+CDEF        = -DENABLE_STATIC_FILE=1 -DCERT_FILES=1 -DLINUX=0
+CFLAGS      = -MMD -Wall -std=gnu99 -Os -march=i386 -mtune=i586 -ffast-math -fomit-frame-pointer $(INCLUDES) -fgnu89-inline -Wmissing-prototypes $(CDEF)
+CFLAGS_MBED = -DMBEDTLS_CONFIG_FILE='<$(realpath $(THIRDPARTY)/mbedtls_config.h)>' $(CFLAGS)
 INCLUDES = \
 	-I$(realpath ./src) \
 	-I$(realpath $(WATT32))/inc \
@@ -63,7 +64,7 @@ httpdos: init libwatt32 libmbedtls $(EXE)
 
 libmbedtls: $(LIB_MBEDTLS)
 $(LIB_MBEDTLS):
-	$(MAKE) $(MPARA) -C $(MBEDTLS) -f Makefile lib
+	CFLAGS="$(CFLAGS_MBED)" $(MAKE) $(MPARA) -C $(MBEDTLS) -f Makefile lib
 
 libwatt32: $(LIB_WATT)
 $(LIB_WATT):

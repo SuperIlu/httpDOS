@@ -8,14 +8,12 @@
 
 #include "mbedtls/entropy.h"
 #include "mbedtls/ctr_drbg.h"
-#include "mbedtls/certs.h"
 #include "mbedtls/x509.h"
 #include "mbedtls/ssl.h"
 #include "mbedtls/net_sockets.h"
 #include "mbedtls/error.h"
 #include "mbedtls/debug.h"
 #include "mbedtls/platform.h"
-#include "mbedtls/entropy_poll.h"
 
 #define NOTWORK_SOCKET 0
 #define READING_SOCKET 1
@@ -29,14 +27,14 @@
 #define IsReqWriteEnd(s) (s == WRITEEND_SOCKET)
 #define IsReqClose(s) (s == CLOSE_SOCKET)
 
-static void my_debug(void *ctx, int level, const char *file, int line, const char *str) {
+static void my_debug(void* ctx, int level, const char* file, int line, const char* str) {
     ((void)level);
     LOGF("%s:%04d: %s", file, line, str);
 }
 
-bool HTTPServerInit(HTTPServer *srv, ini_t *inifile) {
+bool HTTPServerInit(HTTPServer* srv, ini_t* inifile) {
     int ret;
-    const char *pers = "ssl_server";
+    const char* pers = "ssl_server";
 
     mbedtls_net_init(&srv->listen_fd);
     mbedtls_net_init(&srv->http_req.client_fd);
@@ -47,7 +45,7 @@ bool HTTPServerInit(HTTPServer *srv, ini_t *inifile) {
     mbedtls_entropy_init(&srv->entropy);
     mbedtls_ctr_drbg_init(&srv->ctr_drbg);
 
-    srv->static_folder = (char *)ini_get(inifile, "dirs", "static");
+    srv->static_folder = (char*)ini_get(inifile, "dirs", "static");
     if (!srv->static_folder) {
         LOGF("No static folder configured!\n");
         return false;
@@ -61,7 +59,7 @@ bool HTTPServerInit(HTTPServer *srv, ini_t *inifile) {
     // 1. Load the certificates and private RSA key
     LOGF("Loading the server cert. and key...\n");
 #if CERT_FILES == 1
-    const char *val;
+    const char* val;
 
     val = ini_get(inifile, "httpd", "cert");
     if (!val) {
@@ -90,25 +88,25 @@ bool HTTPServerInit(HTTPServer *srv, ini_t *inifile) {
         LOGF("certificate key missing in INI");
         return false;
     }
-    ret = mbedtls_pk_parse_keyfile(&srv->pkey, val, NULL);
+    ret = mbedtls_pk_parse_keyfile(&srv->pkey, val, NULL, mbedtls_ctr_drbg_random, &srv->ctr_drbg);
     if (ret != 0) {
         LOGF(" failed: mbedtls_pk_parse_key returned %d\n", ret);
         return false;
     }
 #else
-    ret = mbedtls_x509_crt_parse(&srv->srvcert, (const unsigned char *)mbedtls_test_srv_crt, mbedtls_test_srv_crt_len);
+    ret = mbedtls_x509_crt_parse(&srv->srvcert, (const unsigned char*)mbedtls_test_srv_crt, mbedtls_test_srv_crt_len);
     if (ret != 0) {
         LOGF(" failed: mbedtls_x509_crt_parse returned %d\n", ret);
         return false;
     }
 
-    ret = mbedtls_x509_crt_parse(&srv->srvcert, (const unsigned char *)mbedtls_test_cas_pem, mbedtls_test_cas_pem_len);
+    ret = mbedtls_x509_crt_parse(&srv->srvcert, (const unsigned char*)mbedtls_test_cas_pem, mbedtls_test_cas_pem_len);
     if (ret != 0) {
         LOGF(" failed: mbedtls_x509_crt_parse returned %d\n", ret);
         return false;
     }
 
-    ret = mbedtls_pk_parse_key(&srv->pkey, (const unsigned char *)mbedtls_test_srv_key, mbedtls_test_srv_key_len, NULL, 0);
+    ret = mbedtls_pk_parse_key(&srv->pkey, (const unsigned char*)mbedtls_test_srv_key, mbedtls_test_srv_key_len, NULL, 0);
     if (ret != 0) {
         LOGF(" failed: mbedtls_pk_parse_key returned %d\n", ret);
         return false;
@@ -117,7 +115,7 @@ bool HTTPServerInit(HTTPServer *srv, ini_t *inifile) {
     LOGF(" ok\n");
 
     // 2. Setup the listening TCP socket
-    const char *port = ini_get(inifile, "httpd", "port");
+    const char* port = ini_get(inifile, "httpd", "port");
     if (!port) {
         port = "443";
     }
@@ -130,7 +128,7 @@ bool HTTPServerInit(HTTPServer *srv, ini_t *inifile) {
 
     // 3. Seed the RNG
     LOGF("Seeding the random number generator...");
-    if ((ret = mbedtls_ctr_drbg_seed(&srv->ctr_drbg, mbedtls_entropy_func, &srv->entropy, (const unsigned char *)pers, strlen(pers))) != 0) {
+    if ((ret = mbedtls_ctr_drbg_seed(&srv->ctr_drbg, mbedtls_entropy_func, &srv->entropy, (const unsigned char*)pers, strlen(pers))) != 0) {
         LOGF(" failed: mbedtls_ctr_drbg_seed returned %d\n", ret);
         return false;
     }
@@ -181,7 +179,7 @@ bool HTTPServerInit(HTTPServer *srv, ini_t *inifile) {
     return true;
 }
 
-static bool _HTTPServerAccept(HTTPServer *srv) {
+static bool _HTTPServerAccept(HTTPServer* srv) {
     int ret;
     struct sockaddr_in cli_addr;
     socklen_t sockaddr_inlen = sizeof(cli_addr);
@@ -220,7 +218,7 @@ reset:
     return true;
 }
 
-static int _CheckLine(char *buf) {
+static int _CheckLine(char* buf) {
     int i = 0;
 
     if (buf[i] == '\n') {
@@ -233,7 +231,7 @@ static int _CheckLine(char *buf) {
     return i;
 }
 
-static int _CheckFieldSep(char *buf) {
+static int _CheckFieldSep(char* buf) {
     int i = 0;
 
     if ((buf[i - 1] == ':') && (buf[i] == ' ')) {
@@ -243,7 +241,7 @@ static int _CheckFieldSep(char *buf) {
     return i;
 }
 
-static HTTPMethod HaveMethod(char *method) {
+static HTTPMethod HaveMethod(char* method) {
     HTTPMethod m;
 
     if (memcmp(method, "GET", 3) == 0)
@@ -260,13 +258,13 @@ static HTTPMethod HaveMethod(char *method) {
     return m;
 }
 
-static void _WriteSock(HTTPServer *srv) {
-    HTTPReq *hr = &srv->http_req;
+static void _WriteSock(HTTPServer* srv) {
+    HTTPReq* hr = &srv->http_req;
     ssize_t n;
 
     // 7. Write to client
     while (true) {
-        const unsigned char *buf = hr->res._buf + hr->windex;
+        const unsigned char* buf = hr->res._buf + hr->windex;
         size_t len = hr->res._index - hr->windex;
         n = mbedtls_ssl_write(&srv->ssl, buf, len);
         LOGF("ssl_write(%ld) := %ld\n", len, n);
@@ -299,7 +297,7 @@ static void _WriteSock(HTTPServer *srv) {
     }
 }
 
-static int mbed_recv(HTTPServer *srv, void *buf, int len) {
+static int mbed_recv(HTTPServer* srv, void* buf, int len) {
     int ret;
     do {
         ret = mbedtls_ssl_read(&srv->ssl, buf, len);
@@ -335,15 +333,15 @@ static int mbed_recv(HTTPServer *srv, void *buf, int len) {
     return ret;
 }
 
-static int _ParseHeader(HTTPServer *srv) {
-    HTTPReq *hr = &srv->http_req;
-    HTTPReqMessage *req = &(hr->req);
+static int _ParseHeader(HTTPServer* srv) {
+    HTTPReq* hr = &srv->http_req;
+    HTTPReqMessage* req = &(hr->req);
     int n;
     int l, end;
     int i = 0;
-    char *p;
+    char* p;
 
-    p = (char *)req->_buf;
+    p = (char*)req->_buf;
     /* GET, PUT ... and a white space are 3 charaters. */
     n = mbed_recv(srv, p, 3);
     if (n == 3) {
@@ -423,19 +421,19 @@ static int _ParseHeader(HTTPServer *srv) {
     return i;
 }
 
-static int _IsLengthHeader(char *key) {
-    const char *len_header = "content-length";
+static int _IsLengthHeader(char* key) {
+    const char* len_header = "content-length";
 
     return !strncasecmp(key, len_header, strlen(len_header));
 }
 
-static int _GetBody(HTTPServer *srv) {
-    HTTPReq *hr = &srv->http_req;
-    HTTPReqMessage *req = &(hr->req);
+static int _GetBody(HTTPServer* srv) {
+    HTTPReq* hr = &srv->http_req;
+    HTTPReqMessage* req = &(hr->req);
     int n = 1;
     unsigned int i = 0;
     int c = 0, len = 0;
-    uint8_t *p;
+    uint8_t* p;
 
     req->Body = req->_buf + req->_index;
 
@@ -460,8 +458,8 @@ static int _GetBody(HTTPServer *srv) {
     return (n < 0) ? -1 : c;
 }
 
-static void _HTTPServerRequest(HTTPServer *srv, HTTPREQ_CALLBACK callback) {
-    HTTPReq *hr = &srv->http_req;
+static void _HTTPServerRequest(HTTPServer* srv, HTTPREQ_CALLBACK callback) {
+    HTTPReq* hr = &srv->http_req;
     int n;
 
     hr->work_state = READING_SOCKET;
@@ -480,7 +478,7 @@ static void _HTTPServerRequest(HTTPServer *srv, HTTPREQ_CALLBACK callback) {
     }
 }
 
-void HTTPServerRun(HTTPServer *srv, HTTPREQ_CALLBACK callback) {
+void HTTPServerRun(HTTPServer* srv, HTTPREQ_CALLBACK callback) {
     int ret;
 
     if (!_HTTPServerAccept(srv)) {
@@ -507,7 +505,7 @@ void HTTPServerRun(HTTPServer *srv, HTTPREQ_CALLBACK callback) {
     }
 }
 
-void HTTPServerClose(HTTPServer *srv) {
+void HTTPServerClose(HTTPServer* srv) {
     mbedtls_net_free(&srv->http_req.client_fd);
     mbedtls_net_free(&srv->listen_fd);
     mbedtls_x509_crt_free(&srv->srvcert);
