@@ -8,7 +8,7 @@
 
 THIRDPARTY	= 3rdparty
 INI			= $(THIRDPARTY)/ini-20220806/src
-MBEDTLS		= $(THIRDPARTY)/mbedtls-3.6.6
+MBEDTLS		= $(THIRDPARTY)/mbedtls-3.6.8
 
 LIB_MBEDTLS = $(MBEDTLS)/library/libmbedtls.a
 
@@ -71,7 +71,7 @@ clean:
 	rm -rf $(BUILDDIR)/
 	rm -f $(EXE) cacert.pem W32DHCP.TMP
 
-distclean: clean wattclean mbedtlsclean
+distclean: clean mbedtlsclean
 
 mbedtlsclean:
 	$(MAKE) -C $(MBEDTLS) -f Makefile clean

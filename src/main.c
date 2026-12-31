@@ -24,9 +24,9 @@
 #include "middleware.h"
 
 /* The HTTP server of this process. */
-HTTPServer srv;
+HTTPServer srv = {0};
 
-FILE* logfile;  //!< file for log output.
+FILE* logfile = {0};  //!< file for log output.
 
 // add random n data to buffer b and icrement size counter p
 #define CURL_ADD_RANDOM(n, p, b)                       \
@@ -36,6 +36,9 @@ FILE* logfile;  //!< file for log output.
             p += sizeof(n);                            \
         }                                              \
     }
+
+// provide prototype because mbedTLS does not expose it
+int mbedtls_hardware_poll(void* data, unsigned char* output, size_t len, size_t* olen);
 
 #if LINUX == 0
 static int poll_noise_sys(void* data, unsigned char* output, size_t len, size_t* olen) {
@@ -133,7 +136,7 @@ int mbedtls_hardware_poll(void* data, unsigned char* output, size_t len, size_t*
 }
 
 int main(void) {
-    LOG("This is httpDOS 0.0.4 (https://github.com/SuperIlu/httpDOS)\n");
+    LOG("This is httpDOS 0.0.5 (https://github.com/SuperIlu/httpDOS)\n");
     LOG("(c) 2024-26 by Andre Seidelt <superilu@yahoo.com> and others.\n");
     LOG("See README.md for detailed licensing information.\n");
 

@@ -20,6 +20,6 @@
     }                                  \
     fputs(SYSINFO str, stderr);
 
-extern FILE *logfile;  //!< file for log output.
+extern FILE* logfile;  //!< file for log output.
 
 #endif  // __MAIN_H__

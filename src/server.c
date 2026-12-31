@@ -49,6 +49,15 @@ bool HTTPServerInit(HTTPServer* srv, ini_t* inifile) {
     if (!srv->static_folder) {
         LOGF("No static folder configured!\n");
         return false;
+    } else {
+        LOGF("Static folder is '%s'!\n", srv->static_folder);
+    }
+
+    srv->cgi_folder = (char*)ini_get(inifile, "dirs", "cgi-dir");
+    if (!srv->cgi_folder) {
+        LOGF("CGI deactivated!\n");
+    } else {
+        LOGF("CGI folder is '%s'!\n", srv->cgi_folder);
     }
 
     int debug = 0;

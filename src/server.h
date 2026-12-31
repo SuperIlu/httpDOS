@@ -91,6 +91,7 @@ typedef struct _HTTPServer {
     size_t maxsize;
     ini_t* ini;
     char* static_folder;
+    char* cgi_folder;
 } HTTPServer;
 
 typedef void (*HTTPREQ_CALLBACK)(HTTPServer*, HTTPReqMessage*, HTTPResMessage*);

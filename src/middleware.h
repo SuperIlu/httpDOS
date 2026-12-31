@@ -11,7 +11,7 @@
 /* Data type of server application function */
 typedef HTTPREQ_CALLBACK SAF;
 
-int AddRoute(HTTPMethod, char *, SAF);
-void Dispatch(HTTPServer *srv, HTTPReqMessage *, HTTPResMessage *);
+int AddRoute(HTTPMethod, char*, SAF);
+void Dispatch(HTTPServer* srv, HTTPReqMessage*, HTTPResMessage*);
 
 #endif

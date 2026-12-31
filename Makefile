@@ -9,7 +9,7 @@
 THIRDPARTY	= 3rdparty
 WATT32		= $(THIRDPARTY)/Watt-32
 INI			= $(THIRDPARTY)/ini-20220806/src
-MBEDTLS		= $(THIRDPARTY)/mbedtls-3.6.6
+MBEDTLS		= $(THIRDPARTY)/mbedtls-3.6.8
 
 LIB_WATT	= $(WATT32)/lib/libwatt.a
 LIB_MBEDTLS = $(MBEDTLS)/library/libmbedtls.a
@@ -100,7 +100,7 @@ mbedtlsclean:
 
 zip:
 	rm -f $(RELZIP)
-	zip -9 -r $(RELZIP) $(EXE) HTTPDOS.INI WATTCP.CFG CWSDPMI.EXE *.md rootCA.* server.* static/
+	zip -9 -r $(RELZIP) $(EXE) HTTPDOS.INI WATTCP.CFG CWSDPMI.EXE dosbox.conf *.md rootCA.* server.* static/ cgi-bin/
 
 .PHONY: clean distclean init zip
 

@@ -1,14 +1,21 @@
+.vscode/settings.json
+*.d
+*.exe
+*.o
+build/
+CWSDPMI.SWP
+DOSBox-staging/
 dosbox.exe - Shortcut.lnk
 httpd
 httpd.txt
+httpdos-X.Y.Z.zip
+HTTPDOS.exe
+NE2000.COM
 rootCA.crt
 rootCA.key
 rootCA.srl
 server.crt
 server.csr
 server.key
-.vscode/settings.json
-DOSBox-staging/
-build/
-HTTPDOS.exe
-httpdos-X.Y.Z.zip
+shell_history.txt
+W32DHCP.TMP
